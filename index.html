@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>歴史タイピングゲーム</title>
+<meta name="claude:search" content="江戸時代と明治時代の歴史用語をタイピングで答えるクイズゲーム。全問題からランダムに30問を出題し、間違えた問題は正解できるまで繰り返す。答えは漢字（またはカタカナ）で入力する。">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--tx:#222;--sub:#777;--ac:#2b6cb0;--ok:#2f855a;--ng:#c53030;--bd:#ddd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1d21;--card:#27292f;--tx:#eee;--sub:#aaa;--ac:#63b3ed;--ok:#68d391;--ng:#fc8181;--bd:#444}}
+:root[data-theme="dark"]{--bg:#1c1d21;--card:#27292f;--tx:#eee;--sub:#aaa;--ac:#63b3ed;--ok:#68d391;--ng:#fc8181;--bd:#444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Yu Gothic",sans-serif;display:flex;justify-content:center;padding:16px}
+.c{width:100%;max-width:560px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px}
+h1{font-size:20px;margin:0 0 8px}.s{color:var(--sub);font-size:14px}
+.bar{height:8px;background:var(--bd);border-radius:4px;margin:10px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0}
+.q{font-size:18px;line-height:1.8;margin:10px 0 16px;min-height:130px}
+input{width:100%;font-size:20px;padding:12px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+input:focus{outline:none;border-color:var(--ac)}
+button{margin-top:12px;font-size:17px;padding:11px 22px;border:0;border-radius:10px;background:var(--ac);color:var(--bg);cursor:pointer}
+.fb{min-height:54px;margin-top:12px;font-size:17px;font-weight:bold}.ok{color:var(--ok)}.ng{color:var(--ng)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:8px;background:var(--bd);margin-right:6px}
+</style></head><body><div class="c" id="app"></div>
+<script>
+const B=[
+["1825年、幕府は鎖国を守るために、日本の沿岸に近づいた外国船を見つけしだい追いはらうように命じました。この法令を何といいますか。","異国船打払令/外国船打払令"],
+["1853年、4隻の軍艦を率いて浦賀（神奈川県）に来航し、幕府に開国をせまったアメリカ人の名前を答えなさい。","ペリー"],
+["1853年、ペリーが軍艦を率いて来航し、幕府と交渉した神奈川県の場所はどこですか。","浦賀"],
+["1854年、幕府がペリーと結び、約200年続いた鎖国が終わるきっかけとなった条約を何といいますか。","日米和親条約/神奈川条約"],
+["日米和親条約で開港することになった2つの港を答えなさい。（北海道と静岡県の港です）","下田&函館"],
+["1858年、幕府がアメリカと貿易を始めるために結んだ条約を何といいますか。","日米修好通商条約"],
+["日米修好通商条約を結んだときの、江戸幕府の大老の名前を答えなさい。","井伊直弼"],
+["日米修好通商条約で貿易港として開かれた5つの港を答えなさい。（函館・神奈川・長崎・新潟・兵庫です。神奈川は横浜、兵庫は神戸でも可）","函館&神奈川/横浜&長崎&新潟&兵庫/神戸"],
+["日米修好通商条約には、日本にとって不利な内容が2つありました。「外国人の犯罪を日本で裁けない権利」と「輸入品の税金を日本が自由に決められない権利がないこと」を、それぞれ用語で答えなさい。","領事裁判権/治外法権&関税自主権"],
+["貿易が始まった後、日本から最も多く輸出されたものは何ですか。（蚕のまゆからつくる糸です）","生糸"],
+["貿易が始まったころ、日本にとって最大の貿易相手国はどこですか。","イギリス"],
+["1866年、薩摩藩と長州藩の間で、幕府を倒すために結ばれた同盟のなかだちをした、土佐藩出身の人物の名前を答えなさい。","坂本龍馬"],
+["薩長同盟を結んだ長州藩の代表の名前を答えなさい。（吉田松陰に学んだ人物です）","木戸孝允/桂小五郎"],
+["江戸幕府の最後（15代）の将軍の名前を答えなさい。","徳川慶喜"],
+["1867年、15代将軍が政権を朝廷に返した出来事を何といいますか。","大政奉還"],
+["1868〜1869年、新政府軍と旧幕府軍の間で行われた一連の戦いを何といいますか。","戊辰戦争"],
+["戊辰戦争の最後の戦い（五稜郭の戦い）が行われた、北海道の都市はどこですか。","函館"],
+["幕府を批判して安政の大獄で処罰され、松下村塾で多くの人材を育てた人物の名前を答えなさい。","吉田松陰"],
+["1860年、江戸城の門の外で大老の井伊直弼が暗殺された事件を何といいますか。","桜田門外の変"],
+["戊辰戦争のとき、西郷隆盛と会見して江戸城の明け渡しを決めた幕府の家臣の名前を答えなさい。","勝海舟"],
+["1863年、薩摩藩の行列を乱したイギリス人が殺された事件の報復として、イギリスの軍艦が鹿児島を砲撃した戦いを何といいますか。","薩英戦争"],
+["アヘン戦争でイギリスに敗れた、当時の中国の王朝の名前を答えなさい。","清"],
+["1869年、藩主が土地（版）と人民（籍）を朝廷に返した政策を何といいますか。","版籍奉還"],
+["1871年、政府が藩を廃止して、かわりに府や県を置いた政策を何といいますか。","廃藩置県"],
+["1873年に定められた、満20歳以上の男子に兵役の義務を負わせる法令を何といいますか。","徴兵令"],
+["1873年から、土地の価格（地価）をもとにして、土地の持ち主に現金で税を納めさせた政策を何といいますか。","地租改正"],
+["1872年にフランスの技術を取り入れてつくられた、群馬県にある官営の製糸工場の名前を答えなさい。","富岡製糸場"],
+["『学問のすゝめ』を書き、慶應義塾をつくった人物の名前を答えなさい。","福沢諭吉"],
+["1872年、新橋と横浜の間で開通した、文明開化を象徴する乗り物は何ですか。","鉄道"],
+["1877年、鹿児島の士族におされて、士族による最大の反乱である西南戦争を起こした人物の名前を答えなさい。","西郷隆盛"],
+["1874年、「国会を開くべきだ」とする民撰議院設立建白書を政府に提出した、土佐藩出身の人物の名前を答えなさい。","板垣退助"],
+["1882年、立憲改進党をつくった人物の名前を答えなさい。","大隈重信"],
+["薩摩藩・長州藩などの出身者が、政府の重要な役職を独占して行った政治を何といいますか。","藩閥政治"],
+["1885年に内閣制度ができたとき、初代の内閣総理大臣になった人物の名前を答えなさい。","伊藤博文"],
+["伊藤博文が、大日本帝国憲法をつくるときに手本にした、君主の権力が強い国はどこですか。（カタカナで答えます）","ドイツ/プロイセン"],
+["大日本帝国憲法のように、天皇が国民にあたえるという形で定められた憲法を何といいますか。","欽定憲法"],
+["1890年、日本の教育の基本として発布された、天皇につくして国を愛すること（忠君愛国）を説いたものを何といいますか。","教育勅語"],
+["1890年の第1回衆議院議員総選挙で、選挙権があたえられたのは、直接国税を何円以上納める満25歳以上の男子ですか。（数字で答えます）","15/15円"],
+["江戸時代の農具で、刃の先が3つくらいに分かれていて、深く耕すことができるものを何といいますか。","備中ぐわ/備中鍬"],
+["いわしを干してつくった、綿づくりに多く使われた肥料を何といいますか。","ほしか/干鰯"],
+["百姓や職人を労働者として工場に集め、分業によって製品をつくらせる生産方法を何といいますか。","工場制手工業/マニュファクチュア"],
+["江戸時代、有力な商工業者がつくった同業者の組合を何といいますか。","株仲間"],
+["江戸時代に経済の中心地として栄え、後に「天下の台所」とよばれた都市はどこですか。","大阪"],
+["年貢米や特産品を現金にかえるために、各藩が大阪に置いた建物を何といいますか。","蔵屋敷"],
+["三重県の宇治山田は、どの神社の門前町として栄えましたか。","伊勢神宮"],
+["江戸と京都を結び、おもに太平洋沿いに進む街道を何といいますか。","東海道"],
+["日本海側の産物を、瀬戸内海を通って大阪まで運んだ航路を何といいますか。","西廻り航路"],
+["蝦夷地（北海道）や東北地方の産物を、西廻り航路で大阪に運んだ船を何といいますか。","北前船"],
+["5代将軍徳川綱吉のころ、上方（大阪・京都）を中心に栄えた町人文化を何といいますか。","元禄文化"],
+["義理と人情の板ばさみになやむ人々を人形浄瑠璃や歌舞伎の脚本に書き、『曽根崎心中』を著した人物の名前を答えなさい。","近松門左衛門"],
+["自然や人生を見つめる俳句をよみ、紀行文『おくのほそ道』を残した人物の名前を答えなさい。","松尾芭蕉"],
+["19世紀の初め、江戸を中心に栄えた町人文化を何といいますか。","化政文化"],
+["絵師・彫師・摺師の分業で大量につくられた、多色刷りの美しい浮世絵を何といいますか。","錦絵"],
+["『東海道五十三次』が代表作である浮世絵師の名前を答えなさい。","歌川広重/安藤広重"],
+["『富嶽三十六景』を描いた浮世絵師の名前を答えなさい。","葛飾北斎"],
+["6代・7代の将軍に仕え、「正徳の治」とよばれる政治を行った儒学者の名前を答えなさい。","新井白石"],
+["5代将軍徳川綱吉が出した、犬や動物、捨て子などを保護するように命じたきまりを何といいますか。","生類憐みの令/生類憐れみの令"],
+["享保の改革を行った、8代将軍の名前を答えなさい。","徳川吉宗"],
+["寛政の改革を行った老中の名前を答えなさい。","松平定信"],
+["商人の経済力を利用して財政を立て直そうとし、株仲間を積極的に認めた老中の名前を答えなさい。","田沼意次"],
+["天保の改革を行った老中の名前を答えなさい。（株仲間を解散させた人物です）","水野忠邦"],
+["享保の改革で、人々の意見を広く求めるために設けられた投書箱を何といいますか。","目安箱"],
+["1783年に大噴火を起こし、天明のききんにも影響をあたえたとされる、群馬県と長野県の境にある火山の名前を答えなさい。","浅間山"],
+["1837年、天保のききんのときに、人々を救おうと大阪で反乱を起こした元幕府役人の名前を答えなさい。","大塩平八郎"],
+["儒学の中でも、江戸幕府が特に重視した学問を何といいますか。","朱子学"],
+["江戸時代、百姓や町人の子どもたちが、読み・書き・そろばんを学んだ教育機関を何といいますか。","寺子屋"],
+["『古事記伝』を著し、日本人本来のものの考え方を明らかにする学問（国学）を大成した人物の名前を答えなさい。","本居宣長"],
+["オランダ語を通じてヨーロッパの学問を研究する学問を何といいますか。","蘭学"],
+["杉田玄白とともに、オランダ語の医学書を翻訳して『解体新書』を出版した人物の名前を答えなさい。","前野良沢"],
+["全国を測量して、ほぼ正確な日本地図（伊能図）をつくった人物の名前を答えなさい。","伊能忠敬"],
+["長崎に鳴滝塾を開き、多くの蘭学者や医学者を育てた、ドイツ人医師の名前を答えなさい。（カタカナで答えます）","シーボルト"],
+["緒方洪庵が大阪で開き、福沢諭吉などが学んだ蘭学塾を何といいますか。","適塾/適々斎塾"],
+["都市で、米の買い占めなどを行った商人の家などを、貧しい人々がおそう行動を何といいますか。","打ちこわし/打ち壊し"],
+["1877年、政府は地租を地価の何%に引き下げましたか。（もとは3%でした。数字で答えます）","2.5/2.5%"]
+];
+const kana=s=>s.normalize("NFKC").toLowerCase().replace(/[・･\s「」]/g,"");
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+let queue,total,wrong,round,idx,cur,state,firstTry,hintOn=false,ch=[];
+function typ(a){const f=a.split("&").map(x=>x.split("/")[0]).join("");return /^[ァ-ヶー]+$/.test(f)?1:/^[0-9.%円]+$/.test(f)?2:/[ぁ-ん]/.test(f)?3:0}
+function ptxt(a){return a.split("&").map(x=>x.split("/")[0]).join("、")}
+function mkChoices(){
+ const t=typ(cur[1]),n=cur[1].split("&").length,c=ptxt(cur[1]);let d;
+ if(t===2)d=["3","5","10","15","20","25","2.5","1"];
+ else{const o=B.filter(q=>q!==cur&&typ(q[1])===t);let p=o.filter(q=>q[1].split("&").length===n);if(p.length<3)p=p.concat(o.filter(q=>!p.includes(q)));if(p.length<3)p=p.concat(B.filter(q=>q!==cur&&!p.includes(q)));d=p.map(q=>ptxt(q[1]))}
+ d=[...new Set(d.filter(x=>x!==c))];
+ return sh([c].concat(sh(d).slice(0,3)));
+}
+function showChoices(){
+ const h=$("hn");h.innerHTML="";
+ const w=document.createElement("div");w.textContent="💡 この4つの中から選んでください";h.appendChild(w);
+ ch.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="margin:6px 6px 0 0;background:var(--bd);color:var(--tx)";b.onclick=()=>{$("in").value=t;go()};h.appendChild(b)});
+}
+function hintText(a){return "💡 ヒント：最初の文字は「"+a.split("&").map(x=>x.split("/")[0][0]).join("」「")+"」"}
+const parts=a=>a.split("&").map(p=>p.split("/").map(kana));
+function check(inp,ans){
+ const need=parts(ans);
+ const tk=inp.normalize("NFKC").split(/[,、，&\s]+/).filter(Boolean).map(kana);
+ if(tk.length!==need.length)return false;
+ const used=[];
+ return need.every(alts=>{const k=tk.findIndex((t,i)=>!used.includes(i)&&alts.includes(t));if(k<0)return false;used.push(k);return true});
+}
+function show(a){return a.split("&").map(x=>x.split("/").join(" または ")).join(" ＋ ")}
+function hint(a){const f=a.split("&").map(x=>x.split("/")[0]).join("");return /^[ァ-ヶー]+$/.test(f)?"カタカナで":/^[0-9.%円]+$/.test(f)?"数字で":/[ぁ-ん]/.test(f)?"漢字とひらがなで":"漢字で"}
+function start(){
+ queue=sh(B).slice(0,30);total=30;round=1;idx=0;wrong=[];nextQ();
+}
+function nextQ(){
+ if(idx>=queue.length){
+  if(!wrong.length)return done();
+  queue=sh(wrong);wrong=[];idx=0;round++;
+ }
+ cur=queue[idx];state="ask";hintOn=false;ch=[];draw();
+}
+function draw(msg,cls){
+ const label=round===1?"本番 "+(idx+1)+"/"+total:"やり直し "+(idx+1)+"/"+queue.length;
+ $("app").innerHTML=`<h1>📚 歴史タイピング</h1><div class="s"><span class="tag">${round===1?"1周目":round+"周目"}</span>${label}</div>
+ <div class="bar"><i style="width:${(idx/queue.length*100)}%"></i></div>
+ <div class="q">${cur[0]}<br><span class="s">✏️ ${hint(cur[1])}答えましょう</span></div>
+ <input id="in" autocomplete="off" placeholder="ここに答えを入力" ${state==="ask"?"":"disabled"}>
+ <div class="fb ${cls||""}">${msg||""}</div>
+ <div id="hn" class="s" style="margin-top:8px;min-height:22px"></div>
+ <button id="bt">${state==="ask"?"答える（Enter）":"つぎへ（Enter）"}</button>${state==="ask"?` <button id="hb" style="background:var(--bd);color:var(--tx)">💡 ヒント（4択）</button>`:""}`;
+ const i=$("in");if(state==="ask")i.focus();
+ $("bt").onclick=go;
+ if(state==="ask"){const h=$("hb");h.onclick=()=>{hintOn=true;if(!ch.length)ch=mkChoices();showChoices()};if(hintOn)showChoices()}
+}
+function go(){
+ if(state==="ask"){
+  const v=$("in").value.trim();if(!v)return;
+  if(check(v,cur[1])){idx++;state="next";okFlash();}
+  else{wrong.push(cur);idx++;state="next";draw("✕ 正解："+show(cur[1]),"ng");}
+ }else nextQ();
+}
+function okFlash(){draw("○ 正解！","ok")}
+function done(){
+ $("app").innerHTML=`<h1>🎉 クリア！</h1><div class="q">30問すべて正解になりました。<br>${round===1?"一発でパーフェクトです！":round+"周目で全問正解しました。"}</div><button id="bt">もう一度（新しい30問）</button>`;
+ $("bt").onclick=start;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();go()}});
+start();
+</script></body></html>
